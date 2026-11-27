@@ -127,6 +127,32 @@
   </div>
 </section>
 
+<section class="section watch-section" id="watch" style="padding-top:0;" hidden>
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">See It in Action</span>
+      <h2>Watch How It Works</h2>
+      <p class="muted">Three short videos: a tour of the site, then one family worked through in each mode of the calculator.</p>
+    </div>
+    <div class="watch">
+      <div class="watch-tabs" role="group" aria-label="Choose a video">
+        <button type="button" class="watch-tab" data-video="tour" aria-pressed="true">Site tour <span>1:44</span></button>
+        <button type="button" class="watch-tab" data-video="guided" aria-pressed="false">Guided mode <span>2:58</span></button>
+        <button type="button" class="watch-tab" data-video="quick" aria-pressed="false">Quick mode <span>1:28</span></button>
+      </div>
+      <div class="watch-stage">
+        <button type="button" class="watch-poster" aria-label="Play the video">
+          <img src="video-tour.jpg" alt="" width="1280" height="720" loading="lazy" />
+          <span class="watch-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+          <span class="watch-caption"></span>
+        </button>
+      </div>
+      <p class="watch-note">The videos play from YouTube. Nothing is loaded from YouTube until you press play.</p>
+      <div class="watch-more"><a href="https://www.youtube.com/@AlMawarith" target="_blank" rel="noopener" aria-label="Al-Mawārīth on YouTube" data-umami-event="social-click" data-umami-event-network="youtube-videos"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M6 4.5h12A4.5 4.5 0 0 1 22.5 9v6a4.5 4.5 0 0 1-4.5 4.5H6A4.5 4.5 0 0 1 1.5 15V9A4.5 4.5 0 0 1 6 4.5zm4 4.1v6.8l5.8-3.4z"/></svg><span>More videos on our YouTube channel</span></a><a href="https://www.instagram.com/almawarith.app" target="_blank" rel="noopener" aria-label="Al-Mawārīth on Instagram" data-umami-event="social-click" data-umami-event-network="instagram-videos"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.2" cy="6.8" r="1.25" fill="currentColor"/></svg><span>Follow on Instagram</span></a></div>
+    </div>
+  </div>
+</section>
+
 <section class="section support-section" id="support" style="padding-top:0;">
   <div class="container">
     <div class="section-head">
@@ -184,6 +210,7 @@
       <div class="footer-col footer-brand">
         <div class="name">Al-Mawārīth</div><div class="tagline">Islamic Inheritance Calculator &amp; Learning Tool</div>
         <p>A Sunni <em>Farāʾiḍ</em> (Islamic inheritance) calculator and learning tool designed to help Muslims fulfil their religious obligation of distributing inheritance as ordained by Allah <span class="honorific" lang="ar">(سبحانه وتعالى)</span>.</p>
+        <div class="footer-social"><span class="footer-social-label">Follow us</span><a href="https://www.youtube.com/@AlMawarith" target="_blank" rel="noopener" aria-label="Al-Mawārīth on YouTube" data-umami-event="social-click" data-umami-event-network="youtube"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M6 4.5h12A4.5 4.5 0 0 1 22.5 9v6a4.5 4.5 0 0 1-4.5 4.5H6A4.5 4.5 0 0 1 1.5 15V9A4.5 4.5 0 0 1 6 4.5zm4 4.1v6.8l5.8-3.4z"/></svg><span>YouTube</span></a><a href="https://www.instagram.com/almawarith.app" target="_blank" rel="noopener" aria-label="Al-Mawārīth on Instagram" data-umami-event="social-click" data-umami-event-network="instagram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.2" cy="6.8" r="1.25" fill="currentColor"/></svg><span>Instagram</span></a></div>
       </div>
       <div class="footer-col"><h4>Explore</h4><a href="/mcalc/">Home</a><a href="calculator.html">Calculator</a><a href="learn.html">Learn</a><a href="https://fareez.dev/meeras" target="_blank" rel="noopener">Australian Bequest &amp; Islamic Will Kit</a></div>
       <div class="footer-col"><h4>More</h4><a href="scholar-review.html">Scholar review</a><a href="about.html">About Us</a><a href="contact.html">Contact</a><a href="/mcalc/#support">Support</a></div>
@@ -197,5 +224,48 @@
 </footer>
 
 <script src="site.js"></script>
+<script>
+/* Watch how it works: a cover picture per video; the YouTube player is only loaded when the
+   visitor presses play. A video with no id is left out, and with no ids the section stays hidden. */
+(function () {
+  var VIDEOS = {
+    tour:   { id: 'iM3MNDEaLmw', title: 'A tour of Al-Maw\u0101r\u012Bth', length: '1 minute 44 seconds', poster: 'video-tour.jpg' },
+    guided: { id: 'kDuLU9Ea7Dg', title: 'Guided mode, step by step', length: '2 minutes 58 seconds', poster: 'video-guided.jpg' },
+    quick:  { id: 'TkpV-KudIlQ', title: 'Quick mode in a minute and a half', length: '1 minute 28 seconds', poster: 'video-quick.jpg' }
+  };
+  var section = document.getElementById('watch');
+  if (!section) return;
+  var stage = section.querySelector('.watch-stage'), tabs = section.querySelectorAll('.watch-tab');
+  var posterHtml = stage.innerHTML, current = null;
+  for (var i = 0; i < tabs.length; i++) if (!VIDEOS[tabs[i].getAttribute('data-video')].id) tabs[i].hidden = true;
+  var live = section.querySelectorAll('.watch-tab:not([hidden])');
+  if (!live.length) return;
+  if (live.length === 1) section.querySelector('.watch-tabs').hidden = true;
+
+  function show(key) {
+    var v = VIDEOS[key]; current = key;
+    for (var i = 0; i < tabs.length; i++) tabs[i].setAttribute('aria-pressed', String(tabs[i].getAttribute('data-video') === key));
+    stage.innerHTML = posterHtml;
+    var poster = stage.querySelector('.watch-poster');
+    if (key !== 'tour') poster.querySelector('img').src = v.poster;   // the page's own markup carries the tour cover
+    poster.setAttribute('aria-label', 'Play the video: ' + v.title + ', ' + v.length);
+    poster.querySelector('.watch-caption').textContent = v.title;
+    poster.addEventListener('click', function () { play(key); });
+  }
+  function play(key) {
+    var v = VIDEOS[key], f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(v.id) + '?autoplay=1&rel=0&playsinline=1';
+    f.title = v.title;
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.allowFullscreen = true;
+    f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+    stage.innerHTML = ''; stage.appendChild(f);
+    try { window.umami && window.umami.track('video-play', { video: key }); } catch (e) { /* analytics must never break the page */ }
+  }
+  for (var j = 0; j < tabs.length; j++) tabs[j].addEventListener('click', function () { var k = this.getAttribute('data-video'); if (k !== current || stage.querySelector('iframe')) show(k); });
+  show(live[0].getAttribute('data-video'));
+  section.hidden = false;
+})();
+</script>
 </body>
 </html>

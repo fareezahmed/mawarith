@@ -2,3 +2,6 @@
 node_modules/
 *.log
 deploy/almawarith.com/
+
+# ElevenLabs key for the demo video voice-over: never commit
+demo-videos/**/elevenlabs-key.txt

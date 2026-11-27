@@ -328,3 +328,36 @@ h3 { font-size: 1.5rem; }
 .support-tile-title { font-weight: 600; font-size: 0.95rem; }
 .support-tile-note { font-size: 0.8rem; color: var(--ink-soft); line-height: 1.5; }
 .support-foot { margin-top: 1.1rem; font-size: 0.9rem; max-width: 60ch; }
+
+/* ── Watch how it works (home page) ─────────────────────────────────── */
+.watch { max-width: 880px; margin: 0 auto; }
+.watch-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-bottom: 1.1rem; }
+.watch-tab { font: inherit; font-size: 0.92rem; font-weight: 600; min-height: 44px; padding: 0.5rem 1.1rem; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--teal-deep); cursor: pointer; transition: background 0.2s, color 0.2s, border-color 0.2s; }
+.watch-tab span { font-weight: 500; font-size: 0.8rem; color: var(--ink-soft); margin-left: 0.35rem; font-variant-numeric: tabular-nums; }
+.watch-tab:hover { border-color: var(--teal-deep); }
+.watch-tab[aria-pressed="true"] { background: var(--teal-deep); border-color: var(--teal-deep); color: #fff; }
+.watch-tab[aria-pressed="true"] span { color: var(--gold-light); }
+.watch-tab:focus-visible, .watch-poster:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.watch-stage { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius-lg); overflow: hidden; background: var(--teal-deep); border: 1px solid var(--border); box-shadow: var(--shadow-md); }
+.watch-stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.watch-poster { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; display: block; }
+.watch-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.watch-poster::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(11,42,36,0.72), rgba(11,42,36,0.12) 45%, rgba(11,42,36,0.18)); }
+.watch-play { position: absolute; z-index: 1; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; background: var(--teal-deep); border: 2px solid var(--gold-light); display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-lg); transition: transform 0.2s; }
+.watch-play svg { width: 34px; height: 34px; fill: #fff; margin-left: 3px; }
+.watch-poster:hover .watch-play { transform: scale(1.07); }
+.watch-caption { position: absolute; z-index: 1; left: 1.2rem; right: 1.2rem; bottom: 1rem; text-align: left; color: #fff; font-family: var(--serif); font-size: 1.45rem; font-weight: 600; line-height: 1.2; }
+.watch-note { text-align: center; font-size: 0.82rem; color: var(--ink-soft); margin: 0.9rem 0 0; }
+@media (max-width: 520px) { .watch-play { width: 60px; height: 60px; margin: -30px 0 0 -30px; } .watch-play svg { width: 26px; height: 26px; } .watch-caption { font-size: 1.1rem; left: 0.9rem; bottom: 0.7rem; } .watch-tab { padding: 0.45rem 0.85rem; font-size: 0.86rem; } }
+@media (prefers-reduced-motion: reduce) { .watch-play, .watch-tab { transition: none; } }
+
+/* Social media links: footer of every page, under the home page videos, and on Contact */
+.footer-social, .social-links, .watch-more { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
+.footer-social { margin-top: 1rem; }
+.footer-social-label { flex-basis: 100%; font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold-text); }
+.watch-more { justify-content: center; margin: 0.9rem 0 0; }
+.footer-col .footer-social a, .social-links a, .watch-more a { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0.45rem 0.95rem 0.45rem 0.8rem; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--teal-deep); font-size: 0.92rem; font-weight: 600; line-height: 1.2; text-decoration: none; transition: background 0.2s, border-color 0.2s, color 0.2s; }
+.footer-social svg, .social-links svg, .watch-more svg { width: 22px; height: 22px; flex: none; }
+.footer-col .footer-social a:hover, .social-links a:hover, .watch-more a:hover { background: var(--teal-deep); border-color: var(--teal-deep); color: #fff; }
+.footer-social a:focus-visible, .social-links a:focus-visible, .watch-more a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .footer-social a, .social-links a, .watch-more a { transition: none; } }

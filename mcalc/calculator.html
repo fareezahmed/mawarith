@@ -673,7 +673,8 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
   .scholar-cta-body { flex: 1 1 22rem; min-width: 0; }
   .scholar-cta-eyebrow { font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-text); font-weight: 600; margin-bottom: .35rem; }
   .scholar-cta-actions { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; }
-  .scholar-cta-actions .btn-primary { text-decoration: none; display: inline-flex; align-items: center; }
+  .scholar-cta-actions .btn-primary { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; text-align: center; }
+  @media (max-width: 520px) { .scholar-cta-actions .btn-primary { padding-left: .9rem; padding-right: .9rem; font-size: .95rem; } }
   .scholar-cta-note { font-size: .74rem; color: var(--ink-soft); letter-spacing: .02em; }
   .support-strip { background: linear-gradient(180deg, #FBF7EE 0%, #F3EBD8 100%); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem 1.4rem 1.2rem; }
   .support-head { text-align: center; max-width: 40rem; margin: 0 auto .9rem; }
@@ -5208,7 +5209,7 @@ function App() {
     /*#__PURE__*/React.createElement("p", { style: { fontSize: '.92rem', color: 'var(--ink-soft)', lineHeight: 1.7, margin: 0 } },
       "This result is an educational guide. For a binding distribution, a qualified scholar or Al-Maw\u0101r\u012Bth expert reviews your case and issues a signed report. Your calculation and case summary are attached to the request automatically, so nothing needs to be typed again.")),
     /*#__PURE__*/React.createElement("div", { className: "scholar-cta-actions" },
-      /*#__PURE__*/React.createElement("a", { className: "btn-primary", href: "scholar-review.html#request", "data-umami-event": "scholar-review-from-results" }, "Request scholar review \u2192"),
+      /*#__PURE__*/React.createElement("a", { className: "btn-primary", href: "scholar-review.html#request", "data-umami-event": "scholar-review-from-results" }, "Request scholar review\u00A0\u2192"),
       /*#__PURE__*/React.createElement("span", { className: "scholar-cta-note" }, "Report attached \u00B7 free to ask \u00B7 quote before any fee"))), /*#__PURE__*/React.createElement(SupportStrip, null), /*#__PURE__*/React.createElement("div", {
     id: "results-actions",
     className: "flex flex-wrap justify-between items-center gap-3"
@@ -5261,7 +5262,7 @@ function App() {
     }
   }, "\u0648\u064E\u0622\u062E\u0650\u0631\u064F \u062F\u064E\u0639\u0652\u0648\u064E\u0627\u0647\u064F\u0645\u0652 \u0623\u064E\u0646\u0650 \u0627\u0644\u0652\u062D\u064E\u0645\u0652\u062F\u064F \u0644\u0650\u0644\u064E\u0651\u0647\u0650 \u0631\u064E\u0628\u0650\u0651 \u0627\u0644\u0652\u0639\u064E\u0627\u0644\u064E\u0645\u0650\u064A\u0646\u064E"), /*#__PURE__*/React.createElement("div", null, "A Sunni far\u0101\u02BEi\u1E0D (Islamic inheritance) calculator \xB7 companion to the Bequest & Islamic Will Kit, implementing its Maw\u0101r\u012Bth schedule."), /*#__PURE__*/React.createElement("div", {
     className: "mt-1"
-  }, "For binding determinations consult a qualified Imam \xB7 This is an educational guide, not legal advice.")))));
+  }, "For binding determinations consult a qualified Imam \xB7 This is an educational guide, not legal advice."), /*#__PURE__*/React.createElement("div", { className: "social-links", style: { justifyContent: "center", marginTop: "1rem" } }, /*#__PURE__*/React.createElement("a", { href: "https://www.youtube.com/@AlMawarith", target: "_blank", rel: "noopener", "aria-label": "Al-Maw\u0101r\u012Bth on YouTube", "data-umami-event": "social-click", "data-umami-event-network": "youtube-calculator" }, /*#__PURE__*/React.createElement("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false" }, /*#__PURE__*/React.createElement("path", { fill: "currentColor", fillRule: "evenodd", d: "M6 4.5h12A4.5 4.5 0 0 1 22.5 9v6a4.5 4.5 0 0 1-4.5 4.5H6A4.5 4.5 0 0 1 1.5 15V9A4.5 4.5 0 0 1 6 4.5zm4 4.1v6.8l5.8-3.4z" })), /*#__PURE__*/React.createElement("span", null, "YouTube")), /*#__PURE__*/React.createElement("a", { href: "https://www.instagram.com/almawarith.app", target: "_blank", rel: "noopener", "aria-label": "Al-Maw\u0101r\u012Bth on Instagram", "data-umami-event": "social-click", "data-umami-event-network": "instagram-calculator" }, /*#__PURE__*/React.createElement("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false" }, /*#__PURE__*/React.createElement("rect", { x: 3, y: 3, width: 18, height: 18, rx: 5.2, fill: "none", stroke: "currentColor", strokeWidth: 2 }), /*#__PURE__*/React.createElement("circle", { cx: 12, cy: 12, r: 4.1, fill: "none", stroke: "currentColor", strokeWidth: 2 }), /*#__PURE__*/React.createElement("circle", { cx: 17.2, cy: 6.8, r: 1.25, fill: "currentColor" })), /*#__PURE__*/React.createElement("span", null, "Instagram")))))));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.createElement(App, null));
 </script>
