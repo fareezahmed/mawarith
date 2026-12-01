@@ -206,6 +206,17 @@ h3 { font-size: 1.5rem; }
 .form input, .form select, .form textarea { width: 100%; padding: 0.7rem 0.85rem; border: 1.5px solid var(--border); border-radius: 10px; font: inherit; font-size: 0.95rem; background: #fff; color: var(--ink); transition: border-color 0.15s, box-shadow 0.15s; }
 .form input:focus, .form select:focus, .form textarea:focus { outline: none; border-color: var(--gold); box-shadow: var(--ring); }
 .form textarea { min-height: 110px; resize: vertical; }
+/* Report package: a link to the comparison beside the label, and what the chosen package includes under the field */
+.pkg-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0 1rem; flex-wrap: wrap; }
+.pkg-head label { flex: 0 0 auto; }
+#packages { scroll-margin-top: 6.5rem; }  /* clear of the fixed header when the compare link jumps here */
+.pkg-compare { font-size: 0.8rem; font-weight: 600; margin-bottom: 0.3rem; }
+.pkg-info { margin-top: 0.5rem; padding: 0.75rem 0.95rem; border-left: 3px solid var(--gold); border-radius: 0 10px 10px 0; background: rgba(11,74,63,0.04); }
+.pkg-info-lead { margin: 0 0 0.3rem; font-size: 0.9rem; font-weight: 600; color: var(--teal-deep); }
+.pkg-info ul { list-style: none; padding: 0; margin: 0; }
+.pkg-info li { font-size: 0.88rem; color: var(--ink-soft); padding: 0.2rem 0 0.2rem 1.4rem; position: relative; }
+.pkg-info li::before { content: "✓"; position: absolute; left: 0; color: var(--gold-text); font-weight: 700; }
+.pkg-info-price { margin: 0.4rem 0 0; font-size: 0.82rem; color: var(--ink-soft); font-style: italic; }
 .chips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }
 @media (max-width: 620px) { .chips { grid-template-columns: 1fr; } }
 .chip { display: flex; gap: 0.55rem; align-items: flex-start; font-size: 0.9rem; border: 1px solid var(--border); border-radius: 11px; padding: 0.6rem 0.7rem; cursor: pointer; background: var(--card); transition: border-color 0.15s, background 0.15s; }

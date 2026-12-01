@@ -68,7 +68,7 @@
 
 <section class="section" style="padding-top:0;">
   <div class="container">
-    <div class="section-head"><span class="eyebrow">Report packages</span><h2>Choose the depth of review</h2>
+    <div class="section-head"><span class="eyebrow">Report packages</span><h2 id="packages">Choose the depth of review</h2>
       <p class="muted" style="max-width:44rem;margin:0 auto;">Scholar review is a paid service. Every estate differs in size and complexity, so each review is quoted individually.</p>
     </div>
     <div class="tier-grid">
@@ -152,12 +152,14 @@
         <label for="heirs">Family and heir information</label>
         <textarea id="heirs" name="heirs" placeholder="Who survives: spouse, children (how many sons and daughters), parents, siblings, grandparents. Note anyone who died before the deceased."></textarea>
 
-        <label for="pkg">Report package</label>
+        <div class="pkg-head"><label for="pkg">Report package</label><a class="pkg-compare" href="scholar-review.html#packages">Compare packages</a></div>
         <select name="package" id="pkg">
           <option>Standard review</option>
           <option selected>Complex estate</option>
           <option>Full consultation</option>
         </select>
+        <!-- What the chosen package includes: filled from the package cards above, so the wording lives in one place. -->
+        <div class="pkg-info" id="pkg-info" aria-live="polite" hidden></div>
 
         <span class="form-label" id="circumstances-label">Special circumstances your reviewer should consider</span>
         <p class="muted" style="font-size:.85rem;margin:.1rem 0 .5rem;">Tick any that apply. The calculator cannot work out cases such as a missing person, an unborn child or an heir of indeterminate sex; a scholar works these out for your family.</p>
@@ -282,8 +284,30 @@ var EXPERTS = [
     b.addEventListener('click', function () {
       var t = b.getAttribute('data-tier');
       for (var i = 0; i < pkg.options.length; i++) if (pkg.options[i].text.indexOf(t) === 0) pkg.selectedIndex = i;
+      syncPkgInfo();
     });
   });
+
+  // Show what the chosen package includes right under the question. A visitor who arrives
+  // straight at the form (from the calculator's results) has not seen the cards above.
+  var pkgInfo = document.getElementById('pkg-info');
+  function syncPkgInfo() {
+    if (!pkgInfo) return;
+    var card = null;
+    document.querySelectorAll('.tier-card').forEach(function (c) {
+      var n = c.querySelector('.tier-name');
+      if (n && n.textContent.trim() === pkg.value) card = c;
+    });
+    pkgInfo.textContent = '';
+    if (!card) { pkgInfo.hidden = true; return; }
+    var lead = card.querySelector('p'), list = card.querySelector('ul'), price = card.querySelector('.tier-price');
+    if (lead) { var p = document.createElement('p'); p.className = 'pkg-info-lead'; p.textContent = lead.textContent; pkgInfo.appendChild(p); }
+    if (list) pkgInfo.appendChild(list.cloneNode(true));
+    if (price) { var q = document.createElement('p'); q.className = 'pkg-info-price'; q.textContent = price.textContent.trim() + ': we confirm a fixed quote before any work begins.'; pkgInfo.appendChild(q); }
+    pkgInfo.hidden = false;
+  }
+  pkg.addEventListener('change', syncPkgInfo);
+  syncPkgInfo();
 
   // ── Enquiry type drives which fields are relevant ──
   var enquiry = document.getElementById('enquiry');
