@@ -338,7 +338,7 @@ h3 { font-size: 1.5rem; }
 .support-tile-amount { font-family: var(--serif); font-size: 1.6rem; font-weight: 700; color: var(--teal-deep); line-height: 1; }
 .support-tile-title { font-weight: 600; font-size: 0.95rem; }
 .support-tile-note { font-size: 0.8rem; color: var(--ink-soft); line-height: 1.5; }
-.support-foot { margin-top: 1.1rem; font-size: 0.9rem; max-width: 60ch; }
+.support-foot { margin-top: 1.1rem; font-size: 0.9rem; }  /* runs the full width of the tiles above it */
 
 /* ── Watch how it works (home page) ─────────────────────────────────── */
 .watch { max-width: 880px; margin: 0 auto; }

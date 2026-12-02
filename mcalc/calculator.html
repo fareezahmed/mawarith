@@ -3726,7 +3726,8 @@ function EstateEntry(props) {
       ccy !== currency && e.amount > 0 && h("div", { className: "me-conv" + (rate ? "" : " me-conv-warn") },
         rate ? "\u2248 " + fmtMoney(e.amount * rate) : "Not counted yet: needs an exchange rate"));
   };
-  const col = (title, cats, items, setItems) => h("div", { className: "estate-col" },
+  // alwaysAdd: show "Add another" on every category from the start (assets); otherwise only once it has an amount.
+  const col = (title, cats, items, setItems, alwaysAdd) => h("div", { className: "estate-col" },
     h("div", { className: "field-label mb-2", style: { color: "var(--teal-deep)" } }, title),
     cats.map(c => {
       const list = items[c.key] || [];
@@ -3737,7 +3738,7 @@ function EstateEntry(props) {
           h("div", { className: "mrl-hint" }, withHonorifics(c.hint))),
         h("div", { className: "money-entries" },
           list.map((e, i) => entryRow(c, e, i, list, setItems)),
-          (list.length > 1 || list.some(e => e.amount > 0)) && h("div", { className: "me-foot" },
+          (alwaysAdd || list.length > 1 || list.some(e => e.amount > 0)) && h("div", { className: "me-foot" },
             h("button", { type: "button", className: "me-add", "aria-label": "Add another entry under " + c.label, onClick: () => setItems(m => ({ ...m, [c.key]: [...(m[c.key] || []), newEntry(0)] })) }, "+ Add another"),
             list.length > 1 && h("span", { className: "me-sub" }, "Subtotal ", h("strong", null, fmtMoney(subtotal))))));
     }));
@@ -3768,9 +3769,9 @@ function EstateEntry(props) {
     h("div", { className: "currency-select" },
       h("div", { className: "field-label mb-2", style: { color: "var(--teal-deep)" } }, "Main currency"),
       h("select", { value: currency, onChange: e => setCurrency(e.target.value), "aria-label": "Main currency for totals and shares" }, currencyOptions()),
-      h("p", { className: "currency-hint" }, "Totals and every heir\u2019s share are shown in this currency. Each amount below can be entered in its own currency. Once a section has an amount, \u201CAdd another\u201D lets it hold several entries.")),
+      h("p", { className: "currency-hint" }, "Totals and every heir\u2019s share are shown in this currency. Each amount below can be entered in its own currency. \u201CAdd another\u201D lets a section hold several entries, such as two properties or two bank accounts.")),
     h("div", { className: "grid md:grid-cols-2 gap-6" },
-      col("Assets", ASSET_CATEGORIES, assetItems, setAssetItems),
+      col("Assets", ASSET_CATEGORIES, assetItems, setAssetItems, true),
       col("Debts & obligations", DEBT_CATEGORIES, liabilityItems, setLiabilityItems)),
     ratesPanel,
     missingRates.length > 0 && h("p", { className: "fx-note fx-warn", role: "status" }, "Amounts in " + missingRates.join(", ") + " are not counted in the totals until a rate is entered above."),
