@@ -1234,6 +1234,19 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
   .school-pick select { font: inherit; font-size: .8rem; padding: .38rem .55rem; border: 1px solid var(--border); border-radius: 9px; background: var(--parchment); color: var(--ink); }
   .school-pick select:focus-visible { outline: 2px solid var(--teal-deep); outline-offset: 2px; }
   .wiz-rule-note { font-size: .84rem; color: var(--teal-deep); margin: 0 0 .65rem; }
+  .bq-modes { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+  .bq-mode { font: 500 .86rem/1.2 'Inter', sans-serif; padding: .55rem .9rem; border: 1px solid var(--border); border-radius: 999px; background: var(--parchment); color: var(--ink); cursor: pointer; }
+  .bq-mode[aria-checked="true"] { background: var(--teal-deep); border-color: var(--teal-deep); color: #FBF7EE; }
+  .bq-mode:focus-visible { outline: 2px solid var(--teal-deep); outline-offset: 2px; }
+  .bq-field { display: flex; align-items: center; gap: .5rem; }
+  .bq-field input { flex: 1; min-width: 0; max-width: 16rem; font: 500 1.15rem/1.2 'Inter', sans-serif; padding: .6rem .75rem; border: 1px solid var(--border); border-radius: 10px; background: #fff; color: var(--ink); }
+  .bq-field input:focus-visible { outline: 2px solid var(--teal-deep); outline-offset: 1px; }
+  .bq-unit { font-size: .95rem; color: var(--ink-soft); }
+  .bq-result { margin-top: .85rem; font-size: .95rem; line-height: 1.5; color: var(--ink); }
+  .bq-result.ok { color: var(--teal-deep); }
+  .bq-result.warn, .bq-result.err { color: var(--rust); }
+  .bq-result strong { font-weight: 600; }
+  .bq-example { margin-top: .75rem; font-size: .84rem; line-height: 1.55; color: var(--ink-soft); }
   .rule-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .45rem 0 .6rem; border-bottom: 1px solid var(--border); }
   .rule-row-label { font-size: .8rem; color: var(--ink-soft); }
   .rule-row .pill { font-size: .78rem; }
@@ -3038,7 +3051,7 @@ function WasiyyahResultRow({
     className: "text-right rr-pct"
   }, /*#__PURE__*/React.createElement("div", {
     className: "frac-pct"
-  }, bequestPct, "% net"), /*#__PURE__*/React.createElement("div", {
+  }, fmtBequestPct(bequestPct), "% net"), /*#__PURE__*/React.createElement("div", {
     className: "frac-dollar"
   }, fmtMoney(bequestAmount))), /*#__PURE__*/React.createElement("span", {
     className: "rr-btn",
@@ -3386,6 +3399,88 @@ const WIZARD_SCREENS = [
     'Below is a summary of what you entered. Open the full results to see each heir’s share, the Qurʾānic and Sunnah evidence supporting the ruling, any remaining residue, applicable ʿawl or radd adjustments, and a visual breakdown of the estate.' ] },
 ];
 
+// Waṣiyyah entry. People type the bequest the way the will states it: a percentage, a fraction
+// (such as 1/8) or an amount of money. The calculator turns it into a percentage of the net estate
+// (after funeral costs and debts) and checks it against the one-third limit. More than one-third is
+// not void: one-third is paid, and the rest only if the heirs agree after the death, so the
+// calculation uses one-third. Feedback from a reviewer on 15 Dec 2026: most people, older people
+// above all, cannot turn "1/8" or "$20,000" into a percentage themselves.
+const BEQUEST_MAX_PCT = 100 / 3;
+const BEQUEST_MODES = ['pct', 'frac', 'amount'];
+const emptyBequest = () => ({ mode: 'pct', text: '' });
+function bequestFromSaved(p) {
+  if (p && p.bequest && BEQUEST_MODES.includes(p.bequest.mode) && typeof p.bequest.text === 'string') return { mode: p.bequest.mode, text: p.bequest.text.slice(0, 40) };
+  if (p && p.bequestPct > 0 && p.bequestPct <= BEQUEST_MAX_PCT) return { mode: 'pct', text: String(p.bequestPct) }; // saved before December 2026
+  return emptyBequest();
+}
+const fmtBequestPct = pct => String(Math.round(pct * 100) / 100);
+const BEQUEST_NUM = /^(\d+(\.\d*)?|\.\d+)$/;
+function checkBequest(b, net) {
+  const out = { requested: 0, pct: 0, status: 'none', error: null };
+  const t = (b && b.text || '').trim();
+  if (!t) return out;
+  let req = null;
+  if (b.mode === 'frac') {
+    const m = t.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);
+    if (m && parseFloat(m[2]) > 0) req = parseFloat(m[1]) / parseFloat(m[2]) * 100;
+    else out.error = 'Type the fraction with a slash between the two numbers, such as 1/8 or 1/3.';
+  } else if (b.mode === 'amount') {
+    const n = t.replace(/[^\d.]/g, '');
+    if (!BEQUEST_NUM.test(n)) out.error = 'Type the amount in numbers, such as 20000.';
+    else if (!(net > 0)) { out.status = 'needEstate'; return out; }
+    else req = parseFloat(n) / net * 100;
+  } else {
+    const n = t.replace(/[%\s]/g, '');
+    if (BEQUEST_NUM.test(n)) req = parseFloat(n);
+    else out.error = 'Type a number, such as 20 or 12.5.';
+  }
+  if (req == null) { out.status = 'error'; return out; }
+  out.requested = req;
+  if (req <= 1e-9) return out;
+  out.pct = Math.min(req, BEQUEST_MAX_PCT);
+  out.status = req > BEQUEST_MAX_PCT + 1e-6 ? 'over' : 'ok';
+  return out;
+}
+function BequestInput({ bequest, setBequest, check, net }) {
+  const h = React.createElement;
+  const mode = bequest.mode;
+  const modes = [['pct', 'Percentage'], ['frac', 'Fraction'], ['amount', 'Amount of money']];
+  const money = v => fmtMoney(v);
+  const unit = mode === 'pct' ? '% of the net estate' : mode === 'frac' ? 'of the net estate' : ACTIVE_CURRENCY;
+  const placeholder = mode === 'pct' ? 'e.g. 20' : mode === 'frac' ? 'e.g. 1/8' : 'e.g. 20000';
+  let result;
+  const req = check.requested;
+  if (check.status === 'error') result = h('p', { className: 'bq-result err' }, check.error);
+  else if (check.status === 'needEstate') result = h('p', { className: 'bq-result err' }, 'To use an amount, first enter what the estate is worth on the estate step. Or choose Percentage or Fraction.');
+  else if (check.status === 'ok') result = h('p', { className: 'bq-result ok' },
+    h('strong', null, '✓ Within the one-third limit. '),
+    'This bequest is ', h('strong', null, fmtBequestPct(req) + '%'), ' of the net estate',
+    net > 0 ? h(React.Fragment, null, ' (', h('strong', null, money(net * check.pct / 100)), ')') : null,
+    ', so it can be paid in full before the heirs’ shares.');
+  else if (check.status === 'over') result = h('p', { className: 'bq-result warn' },
+    h('strong', null, 'More than one-third. '),
+    'This bequest is ', h('strong', null, fmtBequestPct(req) + '%'), ' of the net estate. Only one-third (33.33%',
+    net > 0 ? ', ' + money(net / 3) : '',
+    ') can be paid, unless the heirs agree to more after the death. The calculation below uses one-third.');
+  else result = h('p', { className: 'bq-result' }, 'No bequest: the whole net estate goes to the heirs. Leave this empty if there is no will.');
+  let example;
+  if (mode === 'pct') example = 'How to enter it: if the will says “20 percent”, type 20. One-third, the most a bequest can be, is 33.33%.';
+  else if (mode === 'frac') example = 'How it works: the top number is divided by the bottom number, then multiplied by 100. For example, 1/8 = 1 ÷ 8 × 100 = 12.5%. One-third (1/3) = 33.33%, the most a bequest can be.';
+  else example = 'How it works: the amount is divided by the net estate, then multiplied by 100. For example, ' + money(20000) + ' from a net estate of ' + money(150000) + ' = 20,000 ÷ 150,000 × 100 = 13.33%.' + (net > 0 ? ' Your net estate is ' + money(net) + ', so one-third is ' + money(net / 3) + '.' : '');
+  return h('div', { className: 'bq' },
+    h('div', { className: 'field-label mb-2' }, 'How does the will state the bequest?'),
+    h('div', { className: 'bq-modes', role: 'radiogroup', 'aria-label': 'How the bequest is stated' },
+      modes.map(([k, label]) => h('button', { key: k, type: 'button', role: 'radio', 'aria-checked': mode === k, className: 'bq-mode', 'data-umami-event': 'bequest-mode', 'data-umami-event-mode': k,
+        onClick: () => { if (mode !== k) setBequest({ mode: k, text: '' }); } }, label))),
+    h('label', { className: 'bq-field' },
+      mode === 'amount' && h('span', { className: 'bq-unit' }, ACTIVE_CURRENCY),
+      h('input', { type: 'text', inputMode: mode === 'frac' ? 'text' : 'decimal', autoComplete: 'off', value: bequest.text, placeholder,
+        'aria-label': mode === 'pct' ? 'Bequest as a percentage of the net estate' : mode === 'frac' ? 'Bequest as a fraction of the net estate' : 'Bequest as an amount of money',
+        maxLength: 40, onChange: e => setBequest({ mode, text: e.target.value }) }),
+      mode !== 'amount' && h('span', { className: 'bq-unit' }, unit)),
+    h('div', { 'aria-live': 'polite' }, result),
+    h('p', { className: 'bq-example' }, example));
+}
 function WaqfInfo() {
   const h = React.createElement;
   const cards = [
@@ -3418,7 +3513,7 @@ function buildCaseSummary(sex, H, assetsTotal, debtsTotal, net, bequestPct, resu
   addH('Full uncles', H.paternalUncles); addH('Paternal half-uncles', H.paternalHalfUncles);
   addH('Sons of full uncles', H.paternalUncleSons); addH('Sons of paternal half-uncles', H.paternalHalfUncleSons);
   lines.push('Heirs: ' + (bits.join(', ') || 'none entered'));
-  lines.push('Estate (' + ACTIVE_CURRENCY + '): assets ' + fmtMoney(assetsTotal) + ', debts ' + fmtMoney(debtsTotal) + ', net ' + fmtMoney(net) + ', bequest ' + bequestPct + '%');
+  lines.push('Estate (' + ACTIVE_CURRENCY + '): assets ' + fmtMoney(assetsTotal) + ', debts ' + fmtMoney(debtsTotal) + ', net ' + fmtMoney(net) + ', bequest ' + fmtBequestPct(bequestPct) + '%');
   if (fxNote) lines.push('Exchange rates used: ' + fxNote);
   if (result && result.shares && result.shares.length) lines.push('Computed shares: ' + result.shares.map(s => s.name + ' ' + fStr(s.fraction)).join(', '));
   if (result && result.schoolDifferences && result.schoolDifferences.length) lines.push('Where the schools differ: ' + result.schoolDifferences.map(sd => sd.title + ' (' + (sd.applied ? sd.appliedLabel : sd.otherLabel) + ')').join('; '));
@@ -3795,7 +3890,7 @@ function GuidedWizard(props) {
   const h = React.createElement;
   const { heirs, update, deceasedSex, setDeceasedSex, result,
     estateProps, estateValue, totalDebts,
-    currency, setCurrency, bequestPct, setBequestPct, grossEstate, wizardId, setWizardId, goResults, rules, setRules } = props;
+    currency, setCurrency, bequest, setBequest, bequestCheck, grossEstate, wizardId, setWizardId, goResults, rules, setRules } = props;
 
   const visible = WIZARD_SCREENS.filter(s => !s.show || s.show(heirs, deceasedSex, rules));
   let pos = visible.findIndex(s => s.id === wizardId);
@@ -3869,9 +3964,7 @@ function GuidedWizard(props) {
   } else if (screen.kind === "estate") {
     input = h(EstateEntry, estateProps);
   } else if (screen.kind === "bequest") {
-    input = h("div", null,
-      h("div", { className: "wiz-input-row" }, h("span", { className: "field-label" }, `Bequest: ${bequestPct}% of net estate`), h("input", { type: "range", min: 0, max: 33, value: bequestPct, onChange: e => setBequestPct(Number(e.target.value)), style: { flex: 1, minWidth: 180 } })),
-      grossEstate > 0 && h("p", { className: "text-xs", style: { color: "var(--ink-soft)", marginTop: ".5rem" } }, `That is ${fmtMoney(grossEstate * bequestPct / 100)} set aside before the heirs’ shares.`));
+    input = h(BequestInput, { bequest, setBequest, check: bequestCheck, net: grossEstate });
   }
 
   const isHeirStep = s => s.kind === "spouse" || s.kind === "count" || s.kind === "flag" || s.kind === "rule";
@@ -4065,7 +4158,7 @@ function buildReportPdf(d) {
         ['Total assets', fmtMoney(d.estateValue)],
         ['Total debts (funeral, Zakāt, loans, …)', fmtMoney(d.totalDebts)],
         ['Net estate', fmtMoney(d.grossEstate)],
-        ['Bequest (waṣiyyah, ' + d.bequestPct + '%)', fmtMoney(d.bequestAmount)],
+        ['Bequest (waṣiyyah, ' + fmtBequestPct(d.bequestPct) + '%)', fmtMoney(d.bequestAmount)],
         ['Divided among the heirs', fmtMoney(d.estateAfterBequests)]
       ].concat((d.fxUsed || []).map(x => ['Exchange rate used' + (x.own ? ' (entered by you)' : x.date ? ' (live rate, ' + x.date + ')' : ''), '1 ' + x.ccy + ' = ' + fmtRate(x.rate) + ' ' + d.currency]))
     });
@@ -4346,7 +4439,7 @@ function App() {
   const [rateOverrides, setRateOverrides] = useState(() => objOr(saved && saved.rateOverrides, {}));
   const [fx, setFx] = useState(loadFxCache);
   const [fxStatus, setFxStatus] = useState('idle'); // 'idle' | 'loading' | 'error'
-  const [bequestPct, setBequestPct] = useState(() => saved && saved.bequestPct >= 0 && saved.bequestPct <= 33 ? saved.bequestPct : 0); // 0..33
+  const [bequest, setBequest] = useState(() => bequestFromSaved(saved)); // { mode: 'pct' | 'frac' | 'amount', text } as typed; see checkBequest
 
   const [heirs, setHeirs] = useState(() => objOr(saved && saved.heirs, defaultHeirs()));
   const [activeTab, setActiveTab] = useState(() => saved && typeof saved.activeTab === 'string' ? saved.activeTab : 'immediate');
@@ -4466,6 +4559,8 @@ function App() {
   const funeralExpenses = Number(liabilities.funeral) || 0;
   const debts = totalDebts - funeralExpenses;
   const grossEstate = Math.max(0, estateValue - totalDebts);
+  const bequestCheck = checkBequest(bequest, grossEstate);
+  const bequestPct = bequestCheck.pct; // 0..33.33, already held to one-third
   const bequestFrac = grossEstate > 0 ? bequestPct / 100 : 0;
   const bequestAmount = grossEstate * (bequestPct / 100);
   const estateAfterBequests = grossEstate - bequestAmount;
@@ -4490,10 +4585,10 @@ function App() {
     try {
       window.localStorage.setItem(PROGRESS_KEY, JSON.stringify({
         v: 1, savedAt: new Date().toISOString(),
-        deceasedSex, currency, assetItems, liabilityItems, rateOverrides, bequestPct, heirs, activeTab, step, mode, wizardId, rules
+        deceasedSex, currency, assetItems, liabilityItems, rateOverrides, bequest, bequestPct, heirs, activeTab, step, mode, wizardId, rules
       }));
     } catch (e) { /* private mode or storage full: the calculator still works, it just won't resume */ }
-  }, [deceasedSex, currency, assetItems, liabilityItems, rateOverrides, bequestPct, heirs, activeTab, step, mode, wizardId, rules]);
+  }, [deceasedSex, currency, assetItems, liabilityItems, rateOverrides, bequest, bequestPct, heirs, activeTab, step, mode, wizardId, rules]);
   const resetAll = () => {
     try { window.localStorage.removeItem(PROGRESS_KEY); window.localStorage.removeItem('mawarith:lastCalculation'); } catch (e) { /* storage unavailable */ }
     run.current = newRun(false, false);
@@ -4504,7 +4599,7 @@ function App() {
     setAssetItems(emptyItems(ASSET_CATEGORIES));
     setLiabilityItems(emptyItems(DEBT_CATEGORIES));
     setRateOverrides({});
-    setBequestPct(0);
+    setBequest(emptyBequest());
     setRules(r => rulesForMadhhab(r.madhhab));
     setStep(1);
     setWizardId('intro');
@@ -4688,8 +4783,9 @@ function App() {
     totalDebts: totalDebts,
     currency: currency,
     setCurrency: setCurrency,
-    bequestPct: bequestPct,
-    setBequestPct: setBequestPct,
+    bequest: bequest,
+    setBequest: setBequest,
+    bequestCheck: bequestCheck,
     grossEstate: grossEstate,
     wizardId: wizardId,
     setWizardId: setWizardId,
@@ -5021,31 +5117,13 @@ function App() {
   }, "\xAB\u0627\u0644\u062B\u064F\u0644\u064F\u062B\u064F\u060C \u0648\u064E\u0627\u0644\u062B\u064F\u0644\u064F\u062B\u064F \u0643\u064E\u062B\u0650\u064A\u0631\u064C\xBB"), /*#__PURE__*/React.createElement("div", {
     className: "mt-1 text-sm"
   }, withHonorifics("\"One third, and one third is plenty.\" \u00B7 the Prophet \uFDFA to Saʿd ibn Abī Waqqāṣ (رضي الله عنه) (Ṣaḥīḥ al-Bukhārī 2742; Ṣaḥīḥ Muslim 1628). A Muslim may bequeath up to one-third of the estate (after debts) to non-heirs or to charity. Bequests to existing heirs are not valid unless all other heirs consent after death."))), /*#__PURE__*/React.createElement("div", {
-    className: "grid md:grid-cols-2 gap-8 items-center"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    className: "field-label mb-3"
-  }, "Bequest as percentage of net estate"), /*#__PURE__*/React.createElement("input", {
-    type: "range",
-    min: "0",
-    max: "33",
-    step: "1",
-    value: bequestPct,
-    onChange: e => setBequestPct(Number(e.target.value)),
-    className: "w-full",
-    style: {
-      accentColor: 'var(--teal-deep)'
-    }
-  }), /*#__PURE__*/React.createElement("div", {
-    className: "flex justify-between text-xs mt-1",
-    style: {
-      color: 'var(--ink-soft)'
-    }
-  }, /*#__PURE__*/React.createElement("span", null, "0%"), /*#__PURE__*/React.createElement("span", {
-    className: "font-display text-base",
-    style: {
-      color: 'var(--teal-deep)'
-    }
-  }, bequestPct, "% (max 33%)"), /*#__PURE__*/React.createElement("span", null, "33%"))), /*#__PURE__*/React.createElement("div", null, grossEstate > 0 ? /*#__PURE__*/React.createElement("div", {
+    className: "grid md:grid-cols-2 gap-8 items-start"
+  }, /*#__PURE__*/React.createElement(BequestInput, {
+    bequest: bequest,
+    setBequest: setBequest,
+    check: bequestCheck,
+    net: grossEstate
+  }), /*#__PURE__*/React.createElement("div", null, grossEstate > 0 ? /*#__PURE__*/React.createElement("div", {
     className: "paper rounded-md p-5"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-xs uppercase tracking-wider mb-2",
@@ -5068,7 +5146,7 @@ function App() {
     style: {
       color: 'var(--ink-soft)'
     }
-  }, "Bequest (", bequestPct, "%)"), /*#__PURE__*/React.createElement("span", {
+  }, "Bequest (", fmtBequestPct(bequestPct), "%)"), /*#__PURE__*/React.createElement("span", {
     className: "font-medium"
   }, fmtMoney(bequestAmount))), /*#__PURE__*/React.createElement("div", {
     className: "flex justify-between text-sm py-1"
