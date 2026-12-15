@@ -52,11 +52,11 @@ a { color: var(--teal-deep); text-decoration: none; }
 /* Arabic honorific after the divine name — rendered smaller than the surrounding text */
 .honorific { font-family: var(--arabic); font-size: max(0.55em, 0.8rem); font-weight: 400; letter-spacing: 0; white-space: nowrap; }
 /* In-content links: clearly underlined so they read as links (nav, buttons and footer stay clean) */
-p a:not(.btn), li a:not(.btn), .prose a:not(.btn), .callout a, .lead a, .hadith-src a, td a {
+p a:not(.btn), li a:not(.btn), .prose a:not(.btn), .callout a:not(.btn), .lead a, .hadith-src a, td a {
   color: var(--teal); text-decoration: underline; text-decoration-color: var(--gold);
   text-decoration-thickness: 1.5px; text-underline-offset: 3px; font-weight: 500;
 }
-p a:not(.btn):hover, li a:not(.btn):hover, .prose a:not(.btn):hover, .callout a:hover, .lead a:hover, .hadith-src a:hover, td a:hover {
+p a:not(.btn):hover, li a:not(.btn):hover, .prose a:not(.btn):hover, .callout a:not(.btn):hover, .lead a:hover, .hadith-src a:hover, td a:hover {
   color: var(--teal-deep); text-decoration-color: var(--teal-deep);
 }
 
@@ -373,21 +373,36 @@ h3 { font-size: 1.5rem; }
 .footer-social a:focus-visible, .social-links a:focus-visible, .watch-more a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .footer-social a, .social-links a, .watch-more a { transition: none; } }
 
-/* Case studies (Learn page): fold-out panels built on .faq */
-#case-studies, .cases details { scroll-margin-top: 6.5rem; }
-.cases summary { font-family: var(--serif); font-size: 1.35rem; line-height: 1.3; }
-.cases .case-no { display: block; font-family: var(--sans); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-text); margin-bottom: 0.2rem; }
-.case-body { padding-bottom: 1.2rem; color: var(--ink-soft); }
-.case-body h3 { font-size: 1.05rem; font-family: var(--sans); font-weight: 600; color: var(--teal-deep); margin: 1.4rem 0 0.5rem; }
-.case-body ul { padding-left: 1.2rem; margin: 0 0 0.8rem; }
-.case-body li { margin-bottom: 0.35rem; }
-.faq .case-body p { margin: 0 0 0.8rem; }
-.case-table-wrap { overflow-x: auto; margin: 0.4rem 0 0.9rem; }
-.case-table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
-.case-table th, .case-table td { text-align: left; padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+/* Case studies: the Case Studies page, one page per case, and the teaser on the Learn page */
+.crumbs { font-size: 0.85rem; color: var(--ink-soft); margin-bottom: 1.2rem; }
+.crumbs a { color: var(--teal-deep); text-decoration: none; font-weight: 500; }
+.crumbs a:hover { color: var(--gold-text); }
+.crumb-sep { margin: 0 0.5rem; color: var(--gold); }
+.case-grid { align-items: stretch; }
+.case-grid-one { max-width: 36rem; margin: 0 auto; }
+a.case-card { display: flex; flex-direction: column; text-decoration: none; color: inherit; }
+a.case-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+.case-no { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-text); margin-bottom: 0.35rem; }
+.case-card h2, .case-card h3 { font-size: 1.45rem; margin: 0 0 0.5rem; }
+.case-card p { flex: 1; margin: 0 0 0.9rem; }
+.case-more { font-weight: 600; color: var(--teal-deep); font-size: 0.95rem; }
+.case-article { max-width: 50rem; }
+.case-article h1 { margin: 0.4rem 0 0.8rem; }
+.case-body { color: var(--ink-soft); }
+.case-body h2 { font-size: 1.15rem; font-family: var(--sans); font-weight: 650; color: var(--teal-deep); margin: 2rem 0 0.6rem; }
+.case-body ul { padding-left: 1.2rem; margin: 0 0 1rem; }
+.case-body li { margin-bottom: 0.4rem; }
+.case-body p { margin: 0 0 1rem; }
+.case-table-wrap { overflow-x: auto; margin: 0.4rem 0 1rem; }
+.case-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; background: var(--card); border-radius: 12px; }
+.case-table th, .case-table td { text-align: left; padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--border); vertical-align: top; }
 .case-table th { font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-text); font-weight: 700; }
 .case-table .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .case-table tfoot td { font-weight: 600; color: var(--teal-deep); border-bottom: 0; border-top: 2px solid var(--border); }
 .case-why { display: block; font-size: 0.82rem; color: var(--ink-soft); opacity: 0.85; margin-top: 0.15rem; }
-.case-cta { margin: 1.3rem 0 0.7rem; }
-.faq .case-body .case-note { font-size: 0.88rem; margin: 0; }
+.case-end p { margin: 0; }
+.case-note { font-size: 0.88rem; }
+.case-pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+.case-pager a { text-decoration: none; color: var(--teal-deep); font-weight: 600; max-width: 48%; }
+.case-pager a span { display: block; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold-text); font-weight: 700; margin-bottom: 0.2rem; }
+.case-pager a.next { text-align: right; margin-left: auto; }

@@ -13,6 +13,8 @@ Production differs from mcalc/ only in build settings:
 On 2026-10-31 this reproduced every page in s3://almawarith-prod byte for byte from
 the 22 Oct mcalc/ originals; image versioning was added on 2026-11-04.
 
+Pages in sub-folders (learn/case-studies/...) are built to the same sub-folders.
+
 Deploy (changed pages only; HTML is text/html; charset=utf-8, max-age=300):
     aws s3 cp deploy/almawarith.com/<page>.html s3://almawarith-prod/<page>.html \
         --content-type 'text/html; charset=utf-8' --cache-control 'max-age=300'
@@ -55,9 +57,14 @@ def transform(s, versions):
 def main():
     versions = {f: version(f) for f in ASSETS + IMAGES}
     os.makedirs(OUT, exist_ok=True)
-    for name in sorted(os.listdir(SRC)):
+    names = []
+    for dirpath, _, files in os.walk(SRC):
+        for f in files:
+            names.append(os.path.relpath(os.path.join(dirpath, f), SRC))
+    for name in sorted(names):
         if not name.endswith('.html') or name in SKIP:
             continue
+        os.makedirs(os.path.dirname(os.path.join(OUT, name)) or OUT, exist_ok=True)
         with io.open(os.path.join(SRC, name), encoding='utf-8') as fh:
             out = transform(fh.read(), versions)
         left = re.findall(r'.{0,30}(?:/mcalc|fareez\.dev/m(?!eeras)|' + DEV_UMAMI[:8] + r').{0,30}', out)
