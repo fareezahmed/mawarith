@@ -4363,14 +4363,15 @@ const progressIsMeaningful = p => {
   return p.mode === 'quick' ? (p.step > 1 || anyHeir) : (p.wizardId && p.wizardId !== 'intro');
 };
 
-/* First visit: a short chooser between the two ways of working. Shown once (the choice is
- * remembered in this browser), never over saved answers or a deep link, and reopened from
- * "Help me choose" under the header. Both modes share the same answers and results. */
+/* A short chooser between the two ways of working, opened on each visit (see shouldAskMode)
+ * and from "Help me choose" under the header. Both modes share the same answers and results.
+ * The last choice is still stored under MODE_CHOSEN_KEY, but no longer hides the chooser. */
 const MODE_CHOSEN_KEY = 'mawarith:modeChosen';
+// The mode chooser opens on every visit to the calculator, returning visitors and saved
+// progress included (Fareez, 17 Dec 2026). Only links that already set the mode or open a
+// step (?go, ?mode, ?demo for the demo videos, #donate) skip it.
 function shouldAskMode(saved) {
-  if (progressIsMeaningful(saved)) return false;
   try {
-    if (window.localStorage.getItem(MODE_CHOSEN_KEY)) return false;
     const q = new URLSearchParams(window.location.search);
     if (q.get('go') || q.get('mode') || q.get('demo') || /donate/i.test(window.location.hash)) return false;
   } catch (e) { return false; }
@@ -4735,7 +4736,8 @@ function App() {
     React.createElement("button", { type: "button", className: "mode-hint-link", onClick: () => setModeAsk(true) }, "Help me choose")),
   modeAsk && React.createElement(ModeChooser, {
     current: mode,
-    onPick: m => { run.current.t0 = activeSeconds(); setMode(m); if (m === 'quick') setStep(1); else setWizardId('intro'); rememberMode(m); setModeAsk(false); window.scrollTo(0, 0); },
+    // Picking the mode already in use keeps the visitor where they were (saved progress resumes in place).
+    onPick: m => { run.current.t0 = activeSeconds(); if (m !== mode) { setMode(m); if (m === 'quick') setStep(1); else setWizardId('intro'); } rememberMode(m); setModeAsk(false); window.scrollTo(0, 0); },
     onClose: () => { rememberMode('later'); setModeAsk(false); }
   }),
   mode === 'quick' && /*#__PURE__*/React.createElement("div", {
