@@ -44,6 +44,11 @@ def esc(s):
 def head(learn, path, title, description, og_type, jsonld):
     """learn.html's <head>, re-pointed at this page."""
     h = learn[:learn.index('</head>')]
+    # Scripts above <base> resolve against this page's own folder, so move <base> first.
+    base = re.search(r'<base href="[^"]*" />\n', h)
+    if base:
+        h = h.replace(base.group(0), '')
+        h = h.replace('<head>\n', '<head>\n' + base.group(0), 1)
     full_title = f'{title} | Al-Mawārīth'
     h = re.sub(r'<link rel="canonical" href="[^"]*" />', f'<link rel="canonical" href="{PROD}{path}" />', h)
     h = re.sub(r'<title>.*?</title>', f'<title>{esc(full_title)}</title>', h)
