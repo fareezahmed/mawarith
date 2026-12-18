@@ -406,3 +406,10 @@ a.case-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
 .case-pager a { text-decoration: none; color: var(--teal-deep); font-weight: 600; max-width: 48%; }
 .case-pager a span { display: block; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold-text); font-weight: 700; margin-bottom: 0.2rem; }
 .case-pager a.next { text-align: right; margin-left: auto; }
+
+/* About: founder and board cards (18 Dec 2026). Optional round photo and Instagram link. */
+.person-photo { display: block; width: 96px; height: 96px; margin-top: .9rem; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold, #C79A3E); }
+.person-ig { margin: .6rem 0 0; }
+.person-ig a { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font-weight: 600; color: var(--teal-deep); text-decoration: none; }
+.person-ig a:hover span, .person-ig a:focus-visible span { text-decoration: underline; text-underline-offset: 3px; }
+.person-ig svg { width: 20px; height: 20px; flex: none; }
